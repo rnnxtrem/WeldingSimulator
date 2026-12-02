@@ -138,9 +138,9 @@ func _build_environment() -> void:
 	_add_omni_light(Vector3(0.0, 3.7, 4.0), Color(0.72, 0.82, 1.0), 0.75, 6.0)
 
 func _build_workshop() -> void:
-	var concrete := _material(Color(0.105, 0.12, 0.14), 0.08, 0.92)
-	var wall_mat := _material(Color(0.16, 0.19, 0.22), 0.18, 0.82)
-	var steel := _material(Color(0.22, 0.26, 0.29), 0.78, 0.34)
+	var concrete := _procedural_material(Color(0.105, 0.12, 0.14), 0.08, 0.92, 0.035, 5.0, 731)
+	var wall_mat := _procedural_material(Color(0.16, 0.19, 0.22), 0.18, 0.82, 0.050, 4.0, 128)
+	var steel := _procedural_material(Color(0.22, 0.26, 0.29), 0.78, 0.34, 0.085, 2.4, 409)
 	var dark_steel := _material(Color(0.055, 0.067, 0.078), 0.58, 0.48)
 	var blue_paint := _material(Color(0.055, 0.20, 0.29), 0.42, 0.38)
 	var safety_yellow := _material(Color(0.95, 0.57, 0.045), 0.12, 0.5)
@@ -585,6 +585,31 @@ func _add_omni_light(location: Vector3, color: Color, energy: float, range_value
 	light.omni_range = range_value
 	light.shadow_enabled = false
 	add_child(light)
+
+func _procedural_material(color: Color, metallic: float, roughness: float, frequency: float, texture_scale: float, seed_value: int) -> StandardMaterial3D:
+	var material := _material(color, metallic, roughness)
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = frequency
+	noise.fractal_octaves = 3
+	var albedo_noise := NoiseTexture2D.new()
+	albedo_noise.width = 256
+	albedo_noise.height = 256
+	albedo_noise.seamless = true
+	albedo_noise.noise = noise
+	material.albedo_texture = albedo_noise
+	material.uv1_triplanar = true
+	material.uv1_scale = Vector3(texture_scale, texture_scale, texture_scale)
+	var normal_noise := NoiseTexture2D.new()
+	normal_noise.width = 256
+	normal_noise.height = 256
+	normal_noise.seamless = true
+	normal_noise.as_normal_map = true
+	normal_noise.normal_map_strength = 1.25
+	normal_noise.noise = noise
+	material.normal_texture = normal_noise
+	return material
 
 func _material(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
