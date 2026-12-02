@@ -16,3 +16,7 @@ window/stretch/mode="canvas_items"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
+
+[physics]
+3d/default_gravity=19.0
+3d/default_linear_damp=0.1
