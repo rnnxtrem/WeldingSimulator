@@ -378,7 +378,7 @@ func _build_training_panel(root: Control) -> void:
 	var close_button := Button.new()
 	close_button.text = "FECHAR"
 	close_button.custom_minimum_size = Vector2(100.0, 48.0)
-	close_button.pressed.connect(func() -> void: training_panel.visible = false)
+	close_button.pressed.connect(_close_training)
 	buttons.add_child(close_button)
 
 func _add_parameter_slider(parent: VBoxContainer, title: String, minimum: float, maximum: float, step: float, initial: float, unit: String) -> HSlider:
@@ -419,6 +419,9 @@ func _open_training() -> void:
 		return
 	training_panel.visible = true
 	status_label.text = "ESTAÇÃO SMAW • E6013"
+
+func _close_training() -> void:
+	training_panel.visible = false
 
 func _start_weld() -> void:
 	if welding_active:
@@ -546,18 +549,32 @@ func _add_box(node_name: String, size: Vector3, location: Vector3, material: Mat
 func _add_visual_box(node_name: String, size: Vector3, location: Vector3, material: Material) -> void:
 	_add_box(node_name, size, location, material, false)
 
-func _add_cylinder_visual(node_name: String, radius: float, height: float, location: Vector3, rotation_degrees: Vector3, material: Material) -> void:
-	var instance := MeshInstance3D.new()
+func _add_cylinder_visual(node_name: String, radius: float, height: float, location: Vector3, rotation_degrees: Vector3, material: Material, collidable: bool = false) -> void:
+	var instance: Node3D
+	if collidable:
+		instance = StaticBody3D.new()
+	else:
+		instance = Node3D.new()
 	instance.name = node_name.replace(" ", "")
+	instance.position = location
+	var mesh_instance := MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
 	mesh.height = height
 	mesh.radial_segments = 16
-	instance.mesh = mesh
-	instance.material_override = material
-	instance.position = location
-	instance.rotation_degrees = rotation_degrees
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = material
+	mesh_instance.rotation_degrees = rotation_degrees
+	instance.add_child(mesh_instance)
+	if collidable:
+		var collision := CollisionShape3D.new()
+		var shape := CylinderShape3D.new()
+		shape.radius = radius
+		shape.height = height
+		collision.shape = shape
+		collision.rotation_degrees = rotation_degrees
+		instance.add_child(collision)
 	add_child(instance)
 
 func _add_omni_light(location: Vector3, color: Color, energy: float, range_value: float) -> void:
