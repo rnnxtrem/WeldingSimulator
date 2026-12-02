@@ -522,7 +522,11 @@ func _update_sparks(delta: float) -> void:
 		active_sparks[i] = data
 
 func _add_box(node_name: String, size: Vector3, location: Vector3, material: Material, collidable: bool) -> void:
-	var body := StaticBody3D.new() if collidable else Node3D.new()
+	var body: Node3D
+	if collidable:
+		body = StaticBody3D.new()
+	else:
+		body = Node3D.new()
 	body.name = node_name.replace(" ", "")
 	body.position = location
 	var mesh_instance := MeshInstance3D.new()
