@@ -1,6 +1,5 @@
 extends Node3D
 
-const WeldingModel = preload("res://scripts/welding_model.gd")
 const FLOOR_SIZE := Vector3(18.0, 0.2, 18.0)
 const MOVE_SPEED := 3.15
 const GRAVITY := 19.0
@@ -549,7 +548,7 @@ func _add_box(node_name: String, size: Vector3, location: Vector3, material: Mat
 func _add_visual_box(node_name: String, size: Vector3, location: Vector3, material: Material) -> void:
 	_add_box(node_name, size, location, material, false)
 
-func _add_cylinder_visual(node_name: String, radius: float, height: float, location: Vector3, rotation_degrees: Vector3, material: Material, collidable: bool = false) -> void:
+func _add_cylinder_visual(node_name: String, radius: float, height: float, location: Vector3, rotation_deg: Vector3, material: Material, collidable: bool = false) -> void:
 	var instance: Node3D
 	if collidable:
 		instance = StaticBody3D.new()
@@ -565,7 +564,7 @@ func _add_cylinder_visual(node_name: String, radius: float, height: float, locat
 	mesh.radial_segments = 16
 	mesh_instance.mesh = mesh
 	mesh_instance.material_override = material
-	mesh_instance.rotation_degrees = rotation_degrees
+	mesh_instance.rotation_degrees = rotation_deg
 	instance.add_child(mesh_instance)
 	if collidable:
 		var collision := CollisionShape3D.new()
@@ -573,7 +572,7 @@ func _add_cylinder_visual(node_name: String, radius: float, height: float, locat
 		shape.radius = radius
 		shape.height = height
 		collision.shape = shape
-		collision.rotation_degrees = rotation_degrees
+		collision.rotation_degrees = rotation_deg
 		instance.add_child(collision)
 	add_child(instance)
 
@@ -606,7 +605,6 @@ func _procedural_material(color: Color, metallic: float, roughness: float, frequ
 	normal_noise.height = 256
 	normal_noise.seamless = true
 	normal_noise.as_normal_map = true
-	normal_noise.normal_map_strength = 1.25
 	normal_noise.noise = noise
 	material.normal_texture = normal_noise
 	return material
